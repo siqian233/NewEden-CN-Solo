@@ -2,6 +2,13 @@
 
 [Protocol index](../protocol.md) / [Documentation index](../README.md)
 
+## Enforcer capsule motion
+
+In build 3662168 the pirate capsule (27287) in mission 3151 has no maximum velocity.
+The mission pirate stays fixed, including when loaded with a returning order after partial damage.
+EnforcerTowerDestructionReleasesTheRequiredPirateCapsule exercises the saved return state, contact reads,
+nonlethal and lethal turret hits, and the final objective. Ship-loss accounting still includes the capsule.
+
 ## Enforcer tower shield persistence
 
 Build 3662168 mission 3151 binds object 933431 to type 64153. Its 600 shield HP have no recharge time

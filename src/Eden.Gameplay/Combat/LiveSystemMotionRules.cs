@@ -106,6 +106,7 @@ public static class LiveSystemMotionRules
                     next.Velocity,
                     npc.Navigation != NpcNavigationState.Warping && !AbyssalEnvironmentRules.IsSupportPylon(npc.AnchorKind, npc.TypeId),
                     Fixed: npc.Role is NpcRole.MissionStructure or NpcRole.Sentry
+                        || NpcMotionRules.HasFixedMissionPosition(npc.AnchorKind, npc.Role, npc.TypeId)
                 )
             );
             moved.Add(next);
@@ -143,7 +144,7 @@ public static class LiveSystemMotionRules
         bool contactsOnly = false
     )
     {
-        if (NpcMotionRules.IsStationary(npc.GroupId, npc.Role))
+        if (NpcMotionRules.IsStationary(npc.GroupId, npc.Role, npc.AnchorKind, npc.TypeId))
         {
             return npc with { Velocity = SpacePosition.Zero, Navigation = NpcNavigationState.Idle, MotionAt = now };
         }
@@ -262,7 +263,7 @@ public static class LiveSystemMotionRules
         long target,
         long now
     ) =>
-        NpcMotionRules.IsStationary(npc.GroupId, npc.Role)
+        NpcMotionRules.IsStationary(npc.GroupId, npc.Role, npc.AnchorKind, npc.TypeId)
             ? null
             : npc.Navigation switch
             {

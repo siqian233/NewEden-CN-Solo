@@ -7,6 +7,16 @@ public sealed record NpcMotionState(long Id, SpacePosition Position, SpacePositi
 
 public static class NpcMotionRules
 {
+    // Build 3662168 gives the mission pirate capsule no maximum velocity. A saved return order
+    // must not start a pursuit or ask the client to fly it back to its spawn.
+    private const int PirateCapsuleType = 27287;
+
+    public static bool HasFixedMissionPosition(NpcAnchorKind anchor, NpcRole role, int typeId) =>
+        anchor == NpcAnchorKind.Mission && role == NpcRole.Pirate && typeId == PirateCapsuleType;
+
+    public static bool IsStationary(int groupId, NpcRole role, NpcAnchorKind anchor, int typeId) =>
+        HasFixedMissionPosition(anchor, role, typeId) || IsStationary(groupId, role);
+
     public static bool IsStationary(int groupId, NpcRole role) =>
         groupId is NpcEncounterDefinitions.SentryGroup or NpcEncounterDefinitions.OverseerSentryGroup
         || role is NpcRole.MissionStructure or NpcRole.MilitiaHub or NpcRole.MilitiaObjective or NpcRole.Sentry;

@@ -165,7 +165,33 @@ public sealed class EnforcerCareerTests
         long capsule = Assert.Single(Wave(fixture, offer.Id, 6));
         string? name = LiveWorld.Find(fixture.Db.Path)!.Economy.Inspect(world => world.Set<WorldNpc>().Find(capsule)!.Name);
         Assert.Equal("Tahamar's Capsule", name);
-        fixture.Kill(capsule);
+        // Existing saves can have the speedless capsule returning after a nonlethal hit.
+        using (var action = LiveWorld.Find(fixture.Db.Path)!.Economy.Begin(new(systems: [offer.SystemId])))
+        {
+            var saved = action.Set<WorldNpc>().Find(capsule)!;
+            saved.Navigation = NpcNavigationState.Returning;
+            action.Commit();
+        }
+        var pod = Assert.Single(encounters.List(offer.SystemId, fixture.Clock.Now), n => n.Id == capsule);
+        Assert.Null(pod.Navigation);
+        Move(fixture, offer.SystemId, pod.Position + new SpacePosition(2500, 0, 0));
+        var first = combat.Fire(Pilot, gunId, capsule, SpacePosition.Zero, fixture.Clock.Now, 0.05, WeaponActivation.Laser);
+        Assert.True(first.Applied > 0);
+        Assert.False(first.Destroyed);
+        fixture.Clock.AdvanceWallTime(TimeSpan.FromSeconds(2));
+        var damaged = Assert.Single(encounters.List(offer.SystemId, fixture.Clock.Now), n => n.Id == capsule);
+        Assert.Null(damaged.Navigation);
+        Assert.Equal(pod.Position, damaged.Position);
+        Assert.False(fixture.Missions.Current(Pilot, Enforcer)!.ObjectiveComplete);
+        bool podDestroyed = false;
+        for (int shot = 0; shot < 8 && !podDestroyed; shot++)
+        {
+            podDestroyed = combat
+                .Fire(Pilot, gunId, capsule, SpacePosition.Zero, fixture.Clock.Now, 0.05, WeaponActivation.Laser)
+                .Destroyed;
+            fixture.Clock.AdvanceWallTime(TimeSpan.FromSeconds(2));
+        }
+        Assert.True(podDestroyed);
         Assert.True(fixture.Missions.Current(Pilot, Enforcer)!.ObjectiveComplete);
     }
 

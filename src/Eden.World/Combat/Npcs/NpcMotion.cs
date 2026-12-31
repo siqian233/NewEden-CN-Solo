@@ -25,7 +25,7 @@ internal static class NpcMotion
 
     internal static void Return(WorldNpc npc, int groupId)
     {
-        if (NpcMotionRules.IsStationary(groupId, npc.Role))
+        if (NpcMotionRules.IsStationary(groupId, npc.Role, npc.AnchorKind, npc.TypeId))
         {
             npc.Navigation = NpcNavigationState.Idle;
             npc.VelocityX = npc.VelocityY = npc.VelocityZ = 0;
@@ -83,7 +83,7 @@ internal static class NpcMotion
         int destinyStamp
     )
     {
-        if (NpcMotionRules.IsStationary(type.GroupId, npc.Role))
+        if (NpcMotionRules.IsStationary(type.GroupId, npc.Role, npc.AnchorKind, npc.TypeId))
         {
             return;
         }
@@ -116,7 +116,7 @@ internal static class NpcMotion
         SpacePosition? orbitDirection = null
     )
     {
-        if (NpcMotionRules.IsStationary(type.GroupId, npc.Role))
+        if (NpcMotionRules.IsStationary(type.GroupId, npc.Role, npc.AnchorKind, npc.TypeId))
         {
             npc.Navigation = NpcNavigationState.Idle;
             npc.VelocityX = npc.VelocityY = npc.VelocityZ = 0;
@@ -145,7 +145,7 @@ internal static class NpcMotion
         SpacePosition home,
         long now = 0
     ) =>
-        NpcMotionRules.IsStationary(groupId, npc.Role)
+        NpcMotionRules.IsStationary(groupId, npc.Role, npc.AnchorKind, npc.TypeId)
             ? null
             : npc.Navigation switch
             {
